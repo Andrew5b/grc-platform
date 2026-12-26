@@ -52,3 +52,27 @@ Schemas in the `capstone-contracts` repo (keep both in sync).
 
 Not done yet (next steps): the risk engine that reads these tables (a verified finding raises
 likelihood, an unverified one does not; `closed` needs a human-approved retest).
+
+## Decision features
+Full GRC API: `docs/openapi.json` (generated from the code) or `/docs` on a running server.
+The smaller Red/Blue shared contract stays in `contracts/openapi.json`.
+
+| Endpoint under `/api/v1` | Token | What it does |
+|---|---|---|
+| `regulations/upload`, `regulations/search`, `regulations/{framework}/map/{number}` | grc | Upload a text PDF (no OCR), search it, map a clause. Framework names are case-sensitive |
+| `mappings/run`, `mappings`, `mappings/{id}/review` | grc | Clause mapping with human review |
+| `risks`, `bia/{asset_id}` | grc | Risk scores and BIA checks |
+| `treatments`, `treatments/{id}/signoff`, `/close` | grc; signoff needs ciso | Governed treatment |
+| `breaches`, `breaches/{id}/signoff`, `/sent` | grc or ciso to list; ciso signs; grc marks sent | GDPR/PDPL timers and drafts |
+| `optimizer` | grc | Safeguards within a budget |
+| `aar/{incident_id}` | grc | Draft After-Action Review |
+
+Dashboard (view only): http://127.0.0.1:8000/dashboard
+
+## Demo and evaluation
+With the server running (`SERVICE_TOKENS` set the same in both windows):
+```bash
+python -m scripts.demo_data        # synthetic attack and incident; samples in demo_output/
+python -m scripts.evaluate_mapping # dev split of data/mapping_reference*.csv
+```
+The mapping model is off by default. Set `MAPPING_LLM=ollama` and `OLLAMA_MODEL=qwen2.5:3b` to use it.
